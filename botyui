@@ -1,0 +1,52 @@
+import telebot
+from telebot.types import ReactionTypeEmoji
+import random
+import os
+
+TOKEN = os.getenv("8457765816:AAE7rfvoFlQNizhnPz9p5MH5Wrv9kZ-coZQ")  # переменная окружения
+bot = telebot.TeleBot(TOKEN)
+
+MEM_DIR = r"C:\Users\alkha\OneDrive\Рабочий стол\meme1"
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    bot.reply_to(
+        message,
+        "Привет! 👋 Я твой Telegram-бот.\n"
+        "Напиши /mem — пришлю мем 😄\n"
+        "Напиши /help — список команд"
+    )
+
+@bot.message_handler(commands=['help'])
+def help_command(message):
+    bot.reply_to(
+        message,
+        "/start — приветствие\n"
+        "/mem — случайный мем\n"
+        "Можно просто написать текст 😉"
+    )
+
+@bot.message_handler(commands=['mem'])
+def send_mem(message):
+    try:
+        mems = os.listdir(MEM_DIR)
+        mem = random.choice(mems)
+
+        with open(os.path.join(MEM_DIR, mem), 'rb') as photo:
+            sent = bot.send_photo(message.chat.id, photo)
+
+        # реакция 😂
+        bot.set_message_reaction(
+            chat_id=message.chat.id,
+            message_id=sent.message_id,
+            reaction=[ReactionTypeEmoji("😂")]
+        )
+
+    except Exception as e:
+        bot.reply_to(message, "❌ Мемы не найдены или ошибка.")
+
+@bot.message_handler(content_types=['text'])
+def echo(message):
+    bot.reply_to(message, f"Ты написал: {message.text}")
+
+bot.infinity_polling()
